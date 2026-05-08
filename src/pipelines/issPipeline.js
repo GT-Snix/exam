@@ -5,7 +5,7 @@
    - Maintains position & speed buffers
    ======================================== */
 
-const ISS_API = 'http://api.open-notify.org/iss-now.json';
+const ISS_API = 'https://api.wheretheiss.at/v1/satellites/25544';
 const MAX_POSITIONS = 15;
 const MAX_SPEEDS = 30;
 
@@ -63,11 +63,10 @@ export async function fetchISSPosition() {
   if (!response.ok) throw new Error(`ISS API error: ${response.status}`);
 
   const data = await response.json();
-  if (data.message !== 'success') throw new Error('ISS API returned failure');
 
   return {
-    lat: parseFloat(data.iss_position.latitude),
-    lng: parseFloat(data.iss_position.longitude),
+    lat: parseFloat(data.latitude),
+    lng: parseFloat(data.longitude),
     timestamp: data.timestamp * 1000, // Convert to ms
   };
 }

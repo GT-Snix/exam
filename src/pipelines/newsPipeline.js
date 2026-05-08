@@ -5,8 +5,8 @@
    - Client-side search & sort
    ======================================== */
 
-const NEWS_API = 'https://api.spaceflightnewsapi.net/v4/articles/?limit=10&ordering=-published_at';
-const CACHE_KEY = 'iss_dashboard_news_cache';
+const NEWS_API = 'https://saurav.tech/NewsAPI/top-headlines/category/science/us.json';
+const CACHE_KEY = 'iss_dashboard_news_cache_v2';
 const CACHE_TTL = 15 * 60 * 1000; // 15 minutes in ms
 
 /**
@@ -64,14 +64,15 @@ export async function fetchNews() {
 
   const data = await response.json();
 
-  const articles = data.results.map((article) => ({
-    id: article.id,
+  // Extract up to 10 articles from NewsAPI format
+  const articles = (data.articles || []).slice(0, 10).map((article, index) => ({
+    id: String(index) + article.publishedAt,
     title: article.title,
-    summary: article.summary,
+    summary: article.description || article.content || '',
     url: article.url,
-    imageUrl: article.image_url,
-    source: article.news_site,
-    publishedAt: article.published_at,
+    imageUrl: article.urlToImage,
+    source: article.source?.name || 'Science News',
+    publishedAt: article.publishedAt,
   }));
 
   const stored = setCachedNews(articles);
